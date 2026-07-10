@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --carbon: #1a1a1a;
+    --hueso: #faf3e3;
+    --brand: #ff7a1a;
+    --brasa: #e23237;
+    --grafito: #333333;
+  }
+  body { font-family: 'Work Sans', sans-serif; }
+  .display { font-family: 'Anton', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+
+  .post {
+    width: 1080px; height: 1080px;
+    position: relative; overflow: hidden;
+  }
+
+  .logo { font-family: 'Anton', sans-serif; text-transform: uppercase; font-size: 44px; letter-spacing: .03em; }
+  .logo .naranja { color: var(--brand); }
+
+  .bgtext {
+    position: absolute; inset: 0;
+    font-family: 'Anton', sans-serif; text-transform: uppercase;
+    font-size: 210px; line-height: .92; opacity: .06;
+    white-space: nowrap; pointer-events: none; color: #fff;
+  }
+
+  .kicker {
+    color: var(--brand); font-weight: 700; text-transform: uppercase;
+    letter-spacing: .3em; font-size: 26px;
+  }
+
+  .pill {
+    display: inline-block; background: var(--brand); color: var(--carbon);
+    font-weight: 700; text-transform: uppercase; letter-spacing: .18em;
+    font-size: 28px; padding: 22px 44px; border-radius: 10px;
+  }
+  .pill.dark { background: var(--carbon); color: #fff; }
+
+  .wave { position: absolute; bottom: -2px; left: 0; width: 100%; }
+
+  .handle {
+    position: absolute; bottom: 42px; width: 100%; text-align: center;
+    font-weight: 700; letter-spacing: .22em; text-transform: uppercase; font-size: 24px;
+  }
+
+  .badge {
+    position: absolute; width: 190px; height: 190px; border-radius: 50%;
+    background: var(--brasa); color: #fff; display: flex; align-items: center; justify-content: center;
+    font-family: 'Anton', sans-serif; font-size: 56px; box-shadow: 0 14px 40px rgba(0,0,0,.35);
+    transform: rotate(10deg);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── POST 1: PIDE EN LÍNEA ── -->
+<div class="post" id="post1" style="background: var(--carbon); color: #fff;">
+  <div class="bgtext" style="top: 40px;">
+    ALITAS BURGERS<br>ALITAS BURGERS<br>ALITAS BURGERS<br>ALITAS BURGERS<br>ALITAS BURGERS<br>ALITAS BURGERS
+  </div>
+  <div style="position:absolute; right:-70px; top:120px; font-size:340px; opacity:.18; transform:rotate(14deg);">🍗</div>
+  <div style="position: relative; padding: 90px 90px 0;">
+    <p class="logo">Buff<span class="naranja">hello</span> 🍗</p>
+    <p class="kicker" style="margin-top: 120px;">Saltillo · Ramos Arizpe</p>
+    <h1 class="display" style="font-size: 148px; line-height: .95; margin-top: 24px;">
+      Ya puedes<br>pedir <span style="color: var(--brand);">en línea</span>
+    </h1>
+    <p style="font-size: 38px; color: rgba(255,255,255,.75); margin-top: 40px; max-width: 720px; line-height: 1.45;">
+      Arma tu pedido desde el cel y recoge en tu sucursal <strong style="color:#fff;">sin hacer fila</strong>.
+    </p>
+    <div style="margin-top: 56px;"><span class="pill">Ver menú 🍗</span></div>
+  </div>
+  <svg class="wave" viewBox="0 0 1080 140" preserveAspectRatio="none" style="height:140px;">
+    <path d="M0,70 C180,140 360,0 540,50 C720,100 900,20 1080,70 L1080,140 L0,140 Z" fill="#ff7a1a"/>
+  </svg>
+  <div class="handle" style="color: var(--carbon);">@buffhello.mx</div>
+</div>
+
+<!-- ── POST 2: PROMO FIN DE SEMANA ── -->
+<div class="post" id="post2" style="background: var(--brand); color: var(--carbon);">
+  <div class="bgtext" style="top: 30px; color: #1a1a1a; opacity:.07;">
+    CHEVE GRATIS<br>CHEVE GRATIS<br>CHEVE GRATIS<br>CHEVE GRATIS<br>CHEVE GRATIS<br>CHEVE GRATIS
+  </div>
+  <div style="position: relative; padding: 70px 90px 0; text-align: center;">
+    <p class="logo">Buff<span style="color:#fff;">hello</span> 🍗</p>
+    <div style="font-size: 150px; margin-top: 36px;">🍻</div>
+    <p class="kicker" style="color: var(--carbon); margin-top: 24px;">Solo fines de semana</p>
+    <h1 class="display" style="font-size: 126px; line-height: .95; margin-top: 16px;">
+      Jarra de cheve<br><span style="color:#fff; text-shadow: 0 6px 30px rgba(0,0,0,.25);">gratis</span>
+    </h1>
+    <p style="font-size: 38px; font-weight: 600; margin-top: 28px;">
+      con tu <strong>Combo Familiar</strong> · kilo de alitas + papas buffalo
+    </p>
+    <div style="margin-top: 40px;"><span class="pill dark">Lo quiero → pide en línea</span></div>
+  </div>
+  <div class="badge" style="right: 90px; top: 150px; width: 170px; height: 170px; font-size: 50px;">-15%</div>
+  <div class="handle" style="color: var(--carbon);">@buffhello.mx</div>
+</div>
+
+<!-- ── POST 3: KILO DE ALITAS ── -->
+<div class="post" id="post3" style="background: var(--carbon); color: #fff;">
+  <div class="bgtext" style="top: 40px;">
+    LA LEYENDA<br>LA LEYENDA<br>LA LEYENDA<br>LA LEYENDA<br>LA LEYENDA<br>LA LEYENDA
+  </div>
+  <div style="position: relative; padding: 60px 90px 0; text-align: center;">
+    <p class="logo">Buff<span class="naranja">hello</span> 🍗</p>
+    <div style="font-size: 165px; margin-top: 20px; filter: drop-shadow(0 18px 40px rgba(255,122,26,.35));">🍗</div>
+    <p class="kicker" style="margin-top: 18px;">La leyenda de la casa</p>
+    <h1 class="display" style="font-size: 118px; line-height: .95; margin-top: 14px;">
+      Kilo de<br><span style="color: var(--brand);">alitas</span>
+    </h1>
+    <p style="font-size: 34px; color: rgba(255,255,255,.7); margin-top: 20px; max-width: 760px; margin-left: auto; margin-right: auto;">
+      Doradas, jugosas y bañadas en la salsa que tú mandes.
+    </p>
+    <p class="display" style="font-size: 96px; color: var(--brand); margin-top: 14px;">$189</p>
+  </div>
+  <svg class="wave" viewBox="0 0 1080 140" preserveAspectRatio="none" style="height:140px;">
+    <path d="M0,70 C180,140 360,0 540,50 C720,100 900,20 1080,70 L1080,140 L0,140 Z" fill="#ff7a1a"/>
+  </svg>
+  <div class="handle" style="color: var(--carbon);">@buffhello.mx</div>
+</div>
+
+<!-- ── POST 4: BUFFHELLO BURGER ── -->
+<div class="post" id="post4" style="background: var(--hueso); color: var(--carbon);">
+  <div class="bgtext" style="top: 40px; color: #1a1a1a; opacity: .05;">
+    CON ACTITUD<br>CON ACTITUD<br>CON ACTITUD<br>CON ACTITUD<br>CON ACTITUD<br>CON ACTITUD
+  </div>
+  <div style="position: relative; padding: 60px 90px 0; text-align: center;">
+    <p class="logo">Buff<span class="naranja">hello</span> 🍗</p>
+    <div style="font-size: 165px; margin-top: 20px; filter: drop-shadow(0 18px 40px rgba(226,50,55,.3));">🍔</div>
+    <p class="kicker" style="margin-top: 18px;">Salsa secreta de la casa</p>
+    <h1 class="display" style="font-size: 118px; line-height: .95; margin-top: 14px;">
+      Buffhello<br><span style="color: var(--brasa);">Burger</span>
+    </h1>
+    <p style="font-size: 34px; color: rgba(51,51,51,.75); margin-top: 20px; max-width: 760px; margin-left: auto; margin-right: auto;">
+      Carne artesanal, queso derretido y actitud entre dos panes.
+    </p>
+    <p class="display" style="font-size: 96px; color: var(--brand); margin-top: 14px;">$129</p>
+  </div>
+  <svg class="wave" viewBox="0 0 1080 140" preserveAspectRatio="none" style="height:140px;">
+    <path d="M0,70 C180,140 360,0 540,50 C720,100 900,20 1080,70 L1080,140 L0,140 Z" fill="#1a1a1a"/>
+  </svg>
+  <div class="handle" style="color: #fff;">@buffhello.mx</div>
+</div>
+
+</body>
+</html>
