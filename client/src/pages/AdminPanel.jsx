@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { io } from 'socket.io-client'
 import { api, money } from '../lib/api.js'
+import Almacen from '../components/Almacen.jsx'
 
 const STATUSES = [
   { id: 'nuevo', label: 'Nuevo', color: 'bg-brasa text-white', next: 'preparando', nextLabel: '🔥 A cocina' },
@@ -33,7 +34,8 @@ export default function AdminPanel() {
   const user = useMemo(() => { try { return JSON.parse(sessionStorage.getItem('bh-user')) } catch { return null } }, [])
   const [boot, setBoot] = useState(null)
   const [orders, setOrders] = useState([])
-  const [tab, setTab] = useState('activos') // activos | historial | productos | nuevo
+  const [tab, setTab] = useState('activos') // activos | historial | almacen | nuevo
+  const [subTab, setSubTab] = useState('insumos') // dentro de almacén: insumos | menu
   const [viewBranch, setViewBranch] = useState(user?.branchId || 'oriente') // admin general puede cambiar
   const [date, setDate] = useState(today())
   const [flash, setFlash] = useState('')
@@ -130,7 +132,7 @@ export default function AdminPanel() {
           {[
             ['activos', `Pedidos activos (${activos.length})`],
             ['historial', 'Historial'],
-            ['productos', 'Disponibilidad'],
+            ['almacen', '📦 Almacén'],
             ['nuevo', '+ Pedido manual']
           ].map(([id, label]) => (
             <button key={id} onClick={() => setTab(id)}
@@ -225,26 +227,41 @@ export default function AdminPanel() {
           </div>
         )}
 
-        {/* ── DISPONIBILIDAD DE PRODUCTOS ── */}
-        {tab === 'productos' && (
+        {/* ── ALMACÉN ── */}
+        {tab === 'almacen' && (
           <div>
-            <p className="text-sm text-white/50 mb-4">Marca un producto como agotado y desaparecerá como opción para <strong className="text-white">{branch?.name}</strong> al instante en el sitio público.</p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {boot?.products?.map((p) => {
-                const off = p.unavailable?.includes(branchId)
-                return (
-                  <button key={p.id} onClick={() => toggleProduct(p)}
-                    className={`flex items-center gap-3 rounded-lg p-3 text-left transition-colors ${off ? 'bg-brasa/20 border border-brasa/50' : 'bg-white/10 hover:bg-white/15 border border-transparent'}`}>
-                    <span className="text-2xl">{p.emoji}</span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block font-semibold text-sm truncate">{p.name}</span>
-                      <span className={`block text-[11px] font-bold uppercase ${off ? 'text-brasa' : 'text-green-400'}`}>{off ? '✕ Agotado aquí' : '✓ Disponible'}</span>
-                    </span>
-                    <span className="text-white/40 text-xs">{money(p.price)}</span>
-                  </button>
-                )
-              })}
+            <div className="flex gap-2 mb-4">
+              {[['insumos', '🥩 Materia prima'], ['menu', '🍽 Menú a la venta']].map(([id, label]) => (
+                <button key={id} onClick={() => setSubTab(id)}
+                  className={`px-4 py-2 rounded text-xs font-bold uppercase tracking-wider ${subTab === id ? 'bg-white text-carbon' : 'bg-white/10 hover:bg-white/20'}`}>
+                  {label}
+                </button>
+              ))}
             </div>
+
+            {subTab === 'insumos' ? (
+              <Almacen branchId={branchId} branchName={branch?.name || ''} socketRef={socketRef} isAdmin={isAdmin} />
+            ) : (
+              <div>
+                <p className="text-sm text-white/50 mb-4">Marca un platillo como agotado y desaparecerá del menú de <strong className="text-white">{branch?.name}</strong> al instante en el sitio público.</p>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {boot?.products?.map((p) => {
+                    const off = p.unavailable?.includes(branchId)
+                    return (
+                      <button key={p.id} onClick={() => toggleProduct(p)}
+                        className={`flex items-center gap-3 rounded-lg p-3 text-left transition-colors ${off ? 'bg-brasa/20 border border-brasa/50' : 'bg-white/10 hover:bg-white/15 border border-transparent'}`}>
+                        <span className="text-2xl">{p.emoji}</span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-semibold text-sm truncate">{p.name}</span>
+                          <span className={`block text-[11px] font-bold uppercase ${off ? 'text-brasa' : 'text-green-400'}`}>{off ? '✕ Agotado aquí' : '✓ Disponible'}</span>
+                        </span>
+                        <span className="text-white/40 text-xs">{money(p.price)}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

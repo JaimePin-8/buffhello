@@ -76,15 +76,71 @@ const seed = () => ({
     { user: 'ramos',   pass: sha('buffhello2026'), role: 'branch', branchId: 'ramos',   label: 'Panel Sucursal Ramos Arizpe' },
     { user: 'admin',   pass: sha('buffhello2026'), role: 'admin',  branchId: null,      label: 'Admin General' }
   ],
+  inventory: seedInventory(),
   orders: [],
   counter: 1000
 })
 
+// ── Almacén: materia prima por sucursal ───────────────────────────────────
+// stock = existencias por sucursal · min = punto de reorden (alerta) · unit = unidad de medida
+export function seedInventory() {
+  const it = (id, name, cat, unit, emoji, oriente, ramos, min) =>
+    ({ id, name, cat, unit, emoji, min, stock: { oriente, ramos }, updatedAt: new Date().toISOString() })
+  return [
+    // Pollo y carnes
+    it('alitas',        'Alitas de pollo',        'Pollo y carnes', 'kg', '🍗', 45, 70, 20),
+    it('boneless',      'Pechuga p/ boneless',    'Pollo y carnes', 'kg', '🍗', 22, 35, 10),
+    it('carne-res',     'Carne para hamburguesa', 'Pollo y carnes', 'pz', '🥩', 60, 90, 30),
+    it('tocino',        'Tocino',                 'Pollo y carnes', 'kg', '🥓', 8,  12, 4),
+    it('jamon',         'Jamón',                  'Pollo y carnes', 'kg', '🍖', 6,  9,  3),
+
+    // Salsas y aderezos
+    it('salsa-buffalo', 'Salsa Buffalo',          'Salsas y aderezos', 'L', '🌶️', 14, 20, 6),
+    it('salsa-bbq',     'Salsa BBQ',              'Salsas y aderezos', 'L', '🍯', 10, 15, 5),
+    it('salsa-mango',   'Salsa Mango Habanero',   'Salsas y aderezos', 'L', '🥭', 7,  10, 4),
+    it('salsa-tamarindo','Salsa Tamarindo',       'Salsas y aderezos', 'L', '🍯', 6,  9,  4),
+    it('ranch',         'Aderezo Ranch',          'Salsas y aderezos', 'L', '🥛', 9,  13, 4),
+    it('catsup',        'Cátsup y mostaza',       'Salsas y aderezos', 'L', '🍅', 8,  11, 3),
+
+    // Vegetales
+    it('tomate',        'Tomate',                 'Vegetales', 'kg', '🍅', 12, 18, 5),
+    it('lechuga',       'Lechuga',                'Vegetales', 'pz', '🥬', 15, 24, 8),
+    it('cebolla',       'Cebolla',                'Vegetales', 'kg', '🧅', 10, 14, 5),
+    it('pepinillos',    'Pepinillos',             'Vegetales', 'kg', '🥒', 5,  8,  3),
+    it('limon',         'Limón',                  'Vegetales', 'kg', '🍋', 9,  14, 4),
+    it('apio',          'Apio',                   'Vegetales', 'kg', '🥬', 4,  6,  2),
+
+    // Abarrotes
+    it('papa',          'Papa a la francesa',     'Abarrotes', 'kg', '🥔', 35, 55, 15),
+    it('pan-burger',    'Pan para hamburguesa',   'Abarrotes', 'pz', '🍞', 70, 110, 40),
+    it('queso-amarillo','Queso amarillo',         'Abarrotes', 'kg', '🧀', 7,  11, 3),
+    it('queso-mozza',   'Queso mozzarella',       'Abarrotes', 'kg', '🧀', 6,  9,  3),
+    it('empanizador',   'Harina y empanizador',   'Abarrotes', 'kg', '🌾', 18, 26, 8),
+    it('aceite',        'Aceite para freír',      'Abarrotes', 'L',  '🛢️', 40, 60, 20),
+
+    // Bebidas
+    it('cerveza',       'Cerveza',                'Bebidas', 'pz', '🍺', 120, 200, 60),
+    it('refresco',      'Refresco',               'Bebidas', 'pz', '🥤', 90, 140, 40),
+    it('agua',          'Agua embotellada',       'Bebidas', 'pz', '💧', 60, 95, 30),
+    it('clamato',       'Clamato',                'Bebidas', 'L',  '🍹', 14, 22, 6),
+    it('agua-mineral',  'Agua mineral',           'Bebidas', 'pz', '🫧', 40, 65, 20),
+
+    // Desechables
+    it('charolas',      'Charolas',               'Desechables', 'pz',  '🍽️', 200, 320, 100),
+    it('servilletas',   'Servilletas',            'Desechables', 'paq', '🧻', 25, 40, 10),
+    it('bolsas',        'Bolsas para llevar',     'Desechables', 'pz',  '🛍️', 150, 240, 80),
+    it('vasos',         'Vasos',                  'Desechables', 'pz',  '🥤', 180, 260, 90)
+  ]
+}
+
 let db
 export function load() {
   if (!db) {
-    if (fs.existsSync(DB_FILE)) db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))
-    else { db = seed(); save() }
+    if (fs.existsSync(DB_FILE)) {
+      db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))
+      // Migración: bases de datos creadas antes del almacén
+      if (!db.inventory?.length) { db.inventory = seedInventory(); save() }
+    } else { db = seed(); save() }
   }
   return db
 }

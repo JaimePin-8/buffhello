@@ -177,6 +177,62 @@ app.patch('/api/admin/products/:id', auth, (req, res) => {
   res.json(p)
 })
 
+// ── Almacén: materia prima por sucursal ───────────────────────────────────
+app.get('/api/admin/inventory', auth, (req, res) => {
+  const branchId = req.user.role === 'admin' ? req.query.branch || 'oriente' : req.user.branchId
+  res.json({
+    branchId,
+    categories: [...new Set(db.inventory.map((i) => i.cat))],
+    items: db.inventory.map((i) => ({ ...i, qty: i.stock?.[branchId] ?? 0 }))
+  })
+})
+
+// Ajuste de existencias: { delta: -3 } (entrada/salida) o { set: 20 } (conteo físico)
+app.patch('/api/admin/inventory/:id', auth, (req, res) => {
+  const item = db.inventory.find((x) => x.id === req.params.id)
+  if (!item) return res.status(404).json({ error: 'Insumo no encontrado' })
+  const branchId = req.user.role === 'admin' ? req.body.branchId || 'oriente' : req.user.branchId
+  if (!canSee(req.user, branchId)) return res.status(403).json({ error: 'Sin permiso para esa sucursal.' })
+
+  item.stock = item.stock || {}
+  const current = item.stock[branchId] ?? 0
+  let next = current
+  if (req.body.set !== undefined) next = Number(req.body.set)
+  else if (req.body.delta !== undefined) next = current + Number(req.body.delta)
+  if (!Number.isFinite(next)) return res.status(400).json({ error: 'Cantidad inválida' })
+
+  item.stock[branchId] = Math.max(0, Math.round(next * 100) / 100)
+  if (req.body.min !== undefined && Number.isFinite(Number(req.body.min))) item.min = Math.max(0, Number(req.body.min))
+  item.updatedAt = new Date().toISOString()
+  save()
+  io.to(`branch:${branchId}`).emit('inventory:update', { branchId, item })
+  res.json({ ...item, qty: item.stock[branchId] })
+})
+
+// Alta de insumo (para cuando lleguen los tipos de carne, cerveza, refrescos, etc.)
+app.post('/api/admin/inventory', auth, (req, res) => {
+  const { name, cat, unit, emoji, min } = req.body
+  if (!name?.trim()) return res.status(400).json({ error: 'Ponle nombre al insumo.' })
+  const id = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  if (db.inventory.some((x) => x.id === id)) return res.status(409).json({ error: 'Ya existe un insumo con ese nombre.' })
+  const item = {
+    id, name: name.trim(), cat: cat?.trim() || 'Otros', unit: unit || 'pz', emoji: emoji || '📦',
+    min: Number(min) || 0, stock: { oriente: 0, ramos: 0 }, updatedAt: new Date().toISOString()
+  }
+  db.inventory.push(item); save()
+  io.emit('inventory:added', item)
+  res.status(201).json(item)
+})
+
+app.delete('/api/admin/inventory/:id', auth, (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: 'Solo el admin general puede eliminar insumos.' })
+  const i = db.inventory.findIndex((x) => x.id === req.params.id)
+  if (i === -1) return res.status(404).json({ error: 'Insumo no encontrado' })
+  const [removed] = db.inventory.splice(i, 1); save()
+  io.emit('inventory:removed', { id: removed.id })
+  res.json({ ok: true })
+})
+
 // ── Socket.IO: paneles se unen a la sala de su sucursal ───────────────────
 io.on('connection', (socket) => {
   const { token } = socket.handshake.auth || {}
